@@ -6,9 +6,11 @@
   let {
     onStartGame,
     onStartTutorial,
+    onStartOnline,
   }: {
     onStartGame: (mode: GameMode) => void;
     onStartTutorial: () => void;
+    onStartOnline: () => void;
   } = $props();
 
   const difficulties: { value: Difficulty; label: string; desc: string }[] = [
@@ -109,6 +111,13 @@
           <span class="btn-titles">
             <span class="btn-title">2 Spieler</span>
             <span class="btn-desc">Spiele zusammen an einem Gerät</span>
+          </span>
+        </button>
+        <button type="button" class="mode-btn online-btn" onclick={onStartOnline}>
+          <span class="btn-icon">🌐</span>
+          <span class="btn-titles">
+            <span class="btn-title">Online spielen</span>
+            <span class="btn-desc">Melde dich an und spiele in Echtzeit gegen andere</span>
           </span>
         </button>
       </div>
@@ -374,6 +383,16 @@
     &:hover {
       background: rgba(74, 143, 58, 0.3);
       border-color: rgba(74, 143, 58, 0.7);
+    }
+  }
+
+  .online-btn {
+    border-color: rgba(90, 159, 212, 0.4);
+    background: rgba(90, 159, 212, 0.12);
+
+    &:hover {
+      background: rgba(90, 159, 212, 0.22);
+      border-color: rgba(90, 159, 212, 0.6);
     }
   }
 

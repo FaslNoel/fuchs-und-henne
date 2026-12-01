@@ -1,15 +1,47 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { gameState, startGame, openTutorial, backToMenu } from './lib/gameState.svelte';
   import Menu from './lib/Menu.svelte';
   import Tutorial from './lib/Tutorial.svelte';
   import PlayScreen from './lib/PlayScreen.svelte';
+  import OnlineLobby from './lib/OnlineLobby.svelte';
+  import OnlineGame from './lib/OnlineGame.svelte';
+
+  let onlineScreen = $state<'closed' | 'lobby' | 'game'>('closed');
+  let onlineGameId = $state<string | null>(null);
+
+  onMount(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('online') !== '1') return;
+
+    onlineScreen = 'lobby';
+    url.searchParams.delete('online');
+    window.history.replaceState(null, '', url);
+  });
 </script>
 
 <div class="game-app">
-  {#if gameState.state === 'menu'}
+  {#if onlineScreen === 'lobby'}
+    <OnlineLobby
+      onExit={() => (onlineScreen = 'closed')}
+      onStartGame={(id) => {
+        onlineGameId = id;
+        onlineScreen = 'game';
+      }}
+    />
+  {:else if onlineScreen === 'game' && onlineGameId}
+    <OnlineGame
+      gameId={onlineGameId}
+      onBack={() => {
+        onlineGameId = null;
+        onlineScreen = 'lobby';
+      }}
+    />
+  {:else if gameState.state === 'menu'}
     <Menu
       onStartGame={(m) => startGame(m, gameState.difficulty)}
       onStartTutorial={openTutorial}
+      onStartOnline={() => (onlineScreen = 'lobby')}
     />
   {:else if gameState.state === 'tutorial'}
     <Tutorial onExit={backToMenu} />

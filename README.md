@@ -16,18 +16,32 @@ Ein traditionelles Brettspiel für zwei Spieler oder gegen den Computer.
 ## Lokal starten
 
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 ## Build
 
 ```bash
-npm run build
+pnpm build
+pnpm check
 ```
+
+## Online-Modus einrichten
+
+Der Online-Modus verwendet Supabase Auth, Postgres und Realtime. Die Spielzüge werden serverseitig geprüft; der Browser darf den Spielstand nicht direkt ändern.
+
+1. Lege `.env.local` anhand von `.env.example` an und trage die Supabase Project URL sowie den **Publishable Key** ein. Verwende niemals einen Secret- oder `service_role`-Key im Frontend.
+2. Aktiviere im Supabase Dashboard unter **Authentication → Sign In / Providers** die E-Mail-Anmeldung. Die E-Mail-Bestätigung bleibt eingeschaltet; der Bestätigungslink führt danach automatisch zurück zur Online-Lobby. Falls die Nachricht fehlt, kann sie im Online-Login erneut angefordert werden.
+3. Unter **Authentication → URL Configuration** ist die Site URL `https://faslnoel.github.io/fuchs-und-henne/`; als Redirect URL ist nur `https://faslnoel.github.io/fuchs-und-henne/**` erlaubt. Es werden keine localhost-URLs freigegeben.
+4. Für GitHub-Anmeldung erstelle eine GitHub OAuth App. Setze deren Homepage URL auf `https://faslnoel.github.io/fuchs-und-henne/` und die Authorization callback URL auf `https://prmtmololnvqztkovcmc.supabase.co/auth/v1/callback`. Trage Client ID und Secret anschließend in Supabase unter **Authentication → Sign In / Providers → GitHub** ein.
+5. Für GitHub-Pages-Deployments setze die Repository-Variablen `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` und (nachdem GitHub OAuth in Supabase eingerichtet wurde) `VITE_GITHUB_OAUTH_ENABLED=true` unter **Settings → Secrets and variables → Actions → Variables**. Erst dann wird die GitHub-Schaltfläche in der veröffentlichten Version angezeigt.
+
+Die Datenbankstruktur und Zugriffsregeln liegen in `supabase/migrations/`. Private Räume verwenden Einladungscodes; öffentliche Räume erscheinen in der Lobby. Beide Spieler wählen vor dem Start ihre Seite und können die Lobby jederzeit verlassen.
 
 ## Technologien
 
 - Vite
 - Svelte 5
 - TypeScript
+- Supabase Auth, Postgres und Realtime
