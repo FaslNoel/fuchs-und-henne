@@ -23,8 +23,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     env:
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,11 +47,11 @@ jobs:
         shell: bash
         run: |
           if [[ -z "$VITE_SUPABASE_URL" ]]; then
-            echo "::error::Set the VITE_SUPABASE_URL repository variable."
+            echo "::error::Set VITE_SUPABASE_URL as a GitHub Actions variable or secret."
             exit 1
           fi
           if [[ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]]; then
-            echo "::error::Set the VITE_SUPABASE_PUBLISHABLE_KEY repository variable."
+            echo "::error::Set VITE_SUPABASE_PUBLISHABLE_KEY as a GitHub Actions variable or secret."
             exit 1
           fi
 
