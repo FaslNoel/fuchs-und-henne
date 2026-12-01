@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Session } from '@supabase/supabase-js';
-  import { getSupabaseClient, isGitHubOAuthEnabled } from './supabase';
+  import { getSupabaseClient } from './supabase';
 
   let { onAuthenticated }: { onAuthenticated: (session: Session) => void } = $props();
 
@@ -11,7 +11,6 @@
   let error = $state('');
   let notice = $state('');
   let emailConfirmationRequired = $state(false);
-  const githubOAuthEnabled = isGitHubOAuthEnabled();
 
   function getOnlineLobbyRedirectUrl(): string {
     const url = new URL(window.location.href);
@@ -118,17 +117,10 @@
   <h2 id="auth-heading">Online spielen</h2>
   <p class="intro">Melde dich an, um ein Spiel zu erstellen oder beizutreten.</p>
 
-  {#if githubOAuthEnabled}
-    <button type="button" class="github-btn" onclick={signInWithGitHub} disabled={busy}>
-      Mit GitHub anmelden
-    </button>
-    <div class="separator"><span>oder mit E-Mail</span></div>
-  {:else}
-    <p class="feedback notice">
-      GitHub-Anmeldung ist noch nicht eingerichtet. Aktiviere den GitHub-Provider in Supabase und setze danach
-      <code>VITE_GITHUB_OAUTH_ENABLED=true</code>.
-    </p>
-  {/if}
+  <button type="button" class="github-btn" onclick={signInWithGitHub} disabled={busy}>
+    Mit GitHub anmelden
+  </button>
+  <div class="separator"><span>oder mit E-Mail</span></div>
 
   <form onsubmit={submitEmail}>
     <label>

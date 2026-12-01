@@ -44,7 +44,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_GITHUB_OAUTH_ENABLED: ${{ vars.VITE_GITHUB_OAUTH_ENABLED }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

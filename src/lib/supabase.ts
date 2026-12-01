@@ -6,10 +6,6 @@ export function isSupabaseConfigured(): boolean {
   return Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 }
 
-export function isGitHubOAuthEnabled(): boolean {
-  return import.meta.env.VITE_GITHUB_OAUTH_ENABLED === 'true';
-}
-
 export function getSupabaseClient(): SupabaseClient {
   if (client) return client;
 
