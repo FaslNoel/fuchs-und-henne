@@ -1,4 +1,5 @@
 import type { Board, Position, Turn } from './foxGame';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { getSupabaseClient } from './supabase';
 
 export type LobbyStatus = 'waiting' | 'ready' | 'playing' | 'completed' | 'cancelled';
@@ -146,37 +147,49 @@ export async function fetchGame(gameId: string): Promise<OnlineGame> {
   return parseOnlineGame(data);
 }
 
-async function callGameRpc(
-  name: string,
-  args: Record<string, unknown>,
-): Promise<OnlineGame> {
-  const { data, error } = await getSupabaseClient().rpc(name, args);
+type GameAction =
+  | { action: 'create'; isPublic: boolean }
+  | { action: 'join_code'; code: string }
+  | { action: 'join_public'; gameId: string }
+  | { action: 'choose_side'; gameId: string; side: Turn }
+  | { action: 'start'; gameId: string }
+  | { action: 'leave'; gameId: string }
+  | { action: 'move'; gameId: string; from: Position; to: Position };
+
+async function callGameFunction(action: GameAction): Promise<OnlineGame> {
+  const { data, error } = await getSupabaseClient().functions.invoke('game-api', { body: action });
+  if (error instanceof FunctionsHttpError) {
+    const responseBody: unknown = await error.context.json();
+    if (isRecord(responseBody) && typeof responseBody.error === 'string') {
+      throw new Error(responseBody.error);
+    }
+  }
   throwOnError(error);
   return parseOnlineGame(data);
 }
 
 export function createGame(isPublic: boolean): Promise<OnlineGame> {
-  return callGameRpc('create_game', { p_is_public: isPublic });
+  return callGameFunction({ action: 'create', isPublic });
 }
 
 export function joinGameByCode(code: string): Promise<OnlineGame> {
-  return callGameRpc('join_game', { p_invite_code: code });
+  return callGameFunction({ action: 'join_code', code });
 }
 
 export function joinPublicGame(gameId: string): Promise<OnlineGame> {
-  return callGameRpc('join_game', { p_game_id: gameId });
+  return callGameFunction({ action: 'join_public', gameId });
 }
 
 export function chooseGameSide(gameId: string, side: Turn): Promise<OnlineGame> {
-  return callGameRpc('choose_game_side', { p_game_id: gameId, p_side: side });
+  return callGameFunction({ action: 'choose_side', gameId, side });
 }
 
 export function startGame(gameId: string): Promise<OnlineGame> {
-  return callGameRpc('start_game', { p_game_id: gameId });
+  return callGameFunction({ action: 'start', gameId });
 }
 
 export function leaveGameLobby(gameId: string): Promise<OnlineGame> {
-  return callGameRpc('leave_game_lobby', { p_game_id: gameId });
+  return callGameFunction({ action: 'leave', gameId });
 }
 
 export function submitGameMove(
@@ -184,13 +197,7 @@ export function submitGameMove(
   from: Position,
   to: Position,
 ): Promise<OnlineGame> {
-  return callGameRpc('submit_game_move', {
-    p_game_id: gameId,
-    p_from_row: from.row,
-    p_from_col: from.col,
-    p_to_row: to.row,
-    p_to_col: to.col,
-  });
+  return callGameFunction({ action: 'move', gameId, from, to });
 }
 
 export async function subscribeToGameChanges(

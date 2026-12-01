@@ -465,6 +465,12 @@
     // },
   },
 
+  "functions": {
+    "game-api": {
+      "verify_jwt": true
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
