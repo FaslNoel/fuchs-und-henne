@@ -14,7 +14,8 @@
 
   function getOnlineLobbyRedirectUrl(): string {
     const url = new URL(window.location.href);
-    url.searchParams.set('online', '1');
+    url.search = '?online=1';
+    url.hash = '';
     return url.toString();
   }
 

@@ -20,6 +20,7 @@ export function getSupabaseClient(): SupabaseClient {
       autoRefreshToken: true,
       detectSessionInUrl: true,
       persistSession: true,
+      flowType: 'pkce',
     },
   });
   return client;
