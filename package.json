@@ -14,10 +14,11 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tsconfig/svelte": "^5.0.8",
     "@types/node": "^24.19.1",
+    "@vitejs/plugin-react": "^4.3.4",
     "svelte": "^5.57.1",
     "svelte-check": "^4.7.6",
     "typescript": "~6.0.2",
-    "vite": "^8.3.3"
+    "vite": "^6.4.6"
   },
   "dependencies": {
     "@rolldown/binding-wasm32-wasi": "1.2.13",
