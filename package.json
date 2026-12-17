@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@rolldown/binding-wasm32-wasi": "1.2.13",
-    "@supabase/supabase-js": "2.119.2"
+    "@supabase/supabase-js": "^2.119.2"
   },
   "overrides": {
     "@napi-rs/wasm-runtime": "1.2.5"
